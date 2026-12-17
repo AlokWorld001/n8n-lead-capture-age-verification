@@ -1,0 +1,388 @@
+{
+  "name": "Lead Capture, Age Verification & Welcome Email",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Book a Demo",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "DOB",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Gender",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Male"
+                  },
+                  {
+                    "option": "Female"
+                  },
+                  {
+                    "option": "Other"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Message"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -752,
+        32
+      ],
+      "id": "02ca80c0-8072-4a8f-8bb0-931f0a9f9ed9",
+      "name": "Booking a demo class",
+      "webhookId": "6d855970-29cb-4fe3-b76b-395d58500027",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "302754eb-6441-43e8-b1d0-11669685400b",
+              "leftValue": "={{ $json.DOB }}",
+              "rightValue": "={{ $now.minus(100, 'years').toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "after"
+              }
+            },
+            {
+              "id": "c6818e73-1a6a-43b5-bcab-6d4e29aacb8d",
+              "leftValue": "={{ $json.DOB }}",
+              "rightValue": "={{ $now.minus(18, 'years').toISO() }}",
+              "operator": {
+                "type": "dateTime",
+                "operation": "before"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -528,
+        -64
+      ],
+      "id": "130538ac-69e7-4bcb-86d0-3f8cddab45c2",
+      "name": "verifying age"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "student lead spreadsheet",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $json.Name }}",
+            "DOB": "={{ $json.DOB }}",
+            "Email": "={{ $json.Email }}",
+            "Message": "={{ $json.Message }}",
+            "submittedAt": "={{ $json.submittedAt }}",
+            "formMode": "={{ $json.formMode }}",
+            "Gender": "={{ $json.Gender }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "DOB",
+              "displayName": "DOB",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Gender",
+              "displayName": "Gender",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Message",
+              "displayName": "Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submittedAt",
+              "displayName": "submittedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "formMode",
+              "displayName": "formMode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -304,
+        -160
+      ],
+      "id": "dbee55d0-d799-4d5b-a22a-5e63b6ee1d12",
+      "name": "lead upgrade",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "LmKpnl3RmfMb3dQp",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "={{ $json.Email }}",
+        "subject": "Welcome to Alok World !!!",
+        "emailFormat": "text",
+        "text": "Dear Students,\n\nA warm welcome to everyone!\n\nWe are delighted to welcome you to our ai automation Training Class. This course is designed to help you develop essential computer skills, improve your typing speed and accuracy, and gain practical knowledge of data entry and office applications.\n\nThroughout this journey, we will learn, practice, and grow together. Your dedication, regular attendance, and active participation will make this learning experience successful.\n\nWe wish you all the very best for your learning journey!\n\nWelcome aboard, and let's learn something new every day!\n\nBest Regards,  \nAlok World",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -80,
+        -160
+      ],
+      "id": "482dc23f-5201-484e-9a7b-dc31ac65f571",
+      "name": "welcoming email",
+      "webhookId": "c732aa70-00e5-47bd-9913-4e93fed782dc",
+      "credentials": {
+        "smtp": {
+          "id": "0IUeQrIKsrpFL0pu",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Error:",
+        "completionMessage": "Invalid Age !",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        -304,
+        32
+      ],
+      "id": "e421f62a-bc5e-4f40-9a57-09ef2f147965",
+      "name": "for wrong dob",
+      "webhookId": "be63e28d-e594-475f-9019-e8286562e6de",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "fromEmail": "your-email@example.com",
+        "toEmail": "your-email@example.com",
+        "subject": "⚠️ Form Submission Error – Admin Alert",
+        "emailFormat": "text",
+        "text": "=Dear Admin,\n\nThis is an automated notification from the AI Automation Training System.\n\nAn error has been detected during form submission.\n\nError Details:\n- Form: Student Registration Form\n- Error Type: Invalid or Missing Information\n- Submission Status: Rejected\n- Email: {{ $json.Email || 'Not captured' }}\n- Error Message: {{ $json.error || 'Form error occurred' }}\n- Action Required: Please review the form submission and investigate the issue.\n\nKindly check the validation rules and ensure that the form is functioning correctly.\n\nRegards,\nSystem Notification – AI Automation Platform",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        -528,
+        224
+      ],
+      "id": "fc5fd502-1300-4418-baef-9fcf0543d394",
+      "name": "alerting admin for form error",
+      "webhookId": "8a57f7b5-1acb-4eec-b932-98f66d276d17",
+      "credentials": {
+        "smtp": {
+          "id": "0IUeQrIKsrpFL0pu",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": " ",
+        "completionMessage": "Error Occurs !!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        -304,
+        224
+      ],
+      "id": "d7c8b66b-94dd-4b02-9896-c44cd6f01ffa",
+      "name": "form filling error",
+      "webhookId": "a4198b31-f9b9-4445-8b61-51e448178194",
+      "retryOnFail": false
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Booking a demo class": {
+      "main": [
+        [
+          {
+            "node": "verifying age",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "alerting admin for form error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "verifying age": {
+      "main": [
+        [
+          {
+            "node": "lead upgrade",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "for wrong dob",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "lead upgrade": {
+      "main": [
+        [
+          {
+            "node": "welcoming email",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "alerting admin for form error": {
+      "main": [
+        [
+          {
+            "node": "form filling error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "8bf2a2c8-d270-4387-ac72-a5724cba9464",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "34fcdcd478feb1d0fc2922bb1c75d890290696979182efa1eb4dba954e624d2b"
+  },
+  "nodeGroups": [],
+  "id": "cXHyiPdaUYB33u4O",
+  "tags": []
+}
